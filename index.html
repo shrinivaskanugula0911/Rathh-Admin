@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RathhIndia Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --surface-color: #ffffff;
+            --card-color: #ffffff;
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+            --text-primary: #1f2937;
+            --text-muted: #6b7280;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --border-color: #e5e7eb;
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'DM Sans', sans-serif;
+            --transition: 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-heading);
+            font-weight: 500;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: var(--font-body);
+            border: none;
+            outline: none;
+            background: none;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        input, select, textarea {
+            font-family: var(--font-body);
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 4px;
+            outline: none;
+            width: 100%;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-color);
+        }
+
+        .btn-gold {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-gold:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 4px;
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(201, 168, 76, 0.1);
+        }
+
+        .btn-icon {
+            padding: 8px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.05);
+        }
+        
+        .btn-icon:hover {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--accent-color);
+        }
+
+        .btn-icon.delete:hover {
+            background: rgba(248, 113, 113, 0.2);
+            color: var(--error);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge.pending { background: rgba(251, 191, 36, 0.2); color: var(--warning); }
+        .badge.done, .badge.active { background: rgba(74, 222, 128, 0.2); color: var(--success); }
+        .badge.closed { background: rgba(138, 143, 168, 0.2); color: var(--text-muted); }
+
+        #login-screen {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: url('https://images.unsplash.com/photo-1518182170546-0766de6b6aca?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+            position: relative;
+        }
+
+        #login-screen::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255, 255, 255, 0.85);
+        }
+
+        .login-box {
+            position: relative;
+            z-index: 1;
+            background: var(--surface-color);
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+        .logo span {
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        #login-error {
+            color: var(--error);
+            font-size: 0.9rem;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* App Layout */
+        #app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        #sidebar {
+            width: 250px;
+            background-color: var(--bg-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+
+        #sidebar .logo {
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .nav-links {
+            list-style: none;
+            margin-top: 30px;
+            flex-grow: 1;
+        }
+
+        .nav-links li {
+            margin-bottom: 5px;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 30px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 1.05rem;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+            background: rgba(0,0,0,0.02);
+        }
+
+        .nav-links a.active {
+            color: var(--accent-color);
+            background: rgba(37, 99, 235, 0.05);
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .sidebar-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--border-color);
+        }
+        .admin-info {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .admin-info strong {
+            color: var(--text-primary);
+        }
+
+        /* Main Content */
+        #main-content {
+            flex-grow: 1;
+            background-color: var(--surface-color);
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: var(--text-primary);
+        }
+
+        /* Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            border-color: var(--border-color);
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--accent-color);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            font-family: var(--font-body);
+        }
+
+        .stat-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Lists & Controls */
+        .controls-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .controls-bar input[type="text"], .controls-bar select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--surface-color);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+        .controls-bar label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .list-card {
+            background-color: var(--card-color);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            transition: var(--transition);
+        }
+        
+        .list-card:hover {
+            border-color: var(--border-color);
+        }
+
+        .list-card.clickable {
+            cursor: pointer;
+        }
+
+        .trip-thumb {
+            width: 80px;
+            height: 60px;
+            border-radius: 4px;
+            object-fit: cover;
+            background: var(--surface-color);
+        }
+
+        .list-content {
+            flex-grow: 1;
+        }
+        .list-content h4 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        .list-content p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .list-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 90%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.95);
+            transition: transform 0.3s;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .modal-content.large {
+            max-width: 80vw;
+        }
+        .modal-content.medium {
+            max-width: 600px;
+        }
+        .modal-content.small {
+            max-width: 400px;
+        }
+
+        .modal-backdrop.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+        }
+        .modal-close {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+        }
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 30px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* Dynamic Forms */
+        .dynamic-list {
+            margin-top: 10px;
+        }
+        .dynamic-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+        .dynamic-item .btn-icon {
+            margin-top: 5px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .detail-row {
+            margin-bottom: 15px;
+        }
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .detail-value {
+            font-size: 1.1rem;
+        }
+
+        /* Utilities */
+        .mt-4 { margin-top: 20px; }
+        .mb-2 { margin-bottom: 10px; }
+        .mb-4 { margin-bottom: 20px; }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--card-color);
+            border: 1px solid var(--border-color);
+            padding: 15px 25px;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--error); }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="logo">Rathh<span>India</span></div>
+            <p style="color: var(--text-muted); margin-bottom: 30px; font-family: var(--font-heading); font-style: italic;">Admin Portal</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Admin ID</label>
+                    <input type="text" id="login-id" placeholder="6-digit ID" maxlength="6" pattern="\d{6}" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-gold" style="width: 100%; justify-content: center; margin-top: 10px;">Login <i class="ph ph-arrow-right"></i></button>
+                <div id="login-error"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container" class="hidden">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <div class="logo mt-4">Rathh<span>India</span></div>
+            <ul class="nav-links">
+                <li><a href="#" data-target="dashboard" class="active"><i class="ph ph-squares-four"></i> Dashboard</a></li>
+                <li><a href="#" data-target="trips"><i class="ph ph-airplane-tilt"></i> Trips</a></li>
+                <li><a href="#" data-target="enquiries"><i class="ph ph-envelope-simple"></i> Enquiries</a></li>
+                <li><a href="#" data-target="bookings"><i class="ph ph-calendar-check"></i> Bookings</a></li>
+                <li><a href="#" data-target="admins"><i class="ph ph-users"></i> Admins</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="admin-info">Logged in as: <br><strong id="current-admin-name">Admin</strong> <br><span style="font-size: 0.8rem; opacity: 0.7;">#<span id="current-admin-id">000000</span></span></div>
+                <button id="logout-btn" class="btn-outline" style="width: 100%; font-size: 0.9rem;"><i class="ph ph-sign-out"></i> Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content">
+            
+            <!-- Dashboard Section -->
+            <section id="section-dashboard" class="page-section">
+                <div class="page-header">
+                    <h1 class="page-title">Overview</h1>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="ph ph-airplane-tilt"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-trips" class="counter">0</h3>
+                            <p>Total Trips</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="ph ph-envelope-simple"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-enquiries" class="counter">0</h3>
+                            <p>Pending Enquiries</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="ph ph-calendar-check"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-bookings" class="counter">0</h3>
+                            <p>Total Bookings</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="ph ph-handshake"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-deals" class="counter">0</h3>
+                            <p>Deals Closed</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Trips Section -->
+            <section id="section-trips" class="page-section hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Trips</h1>
+                    <button class="btn-gold" onclick="openModal('modal-trip')"><i class="ph ph-plus"></i> New Trip</button>
+                </div>
+                <div class="controls-bar">
+                    <input type="text" id="search-trips" placeholder="Search by name or ID..." oninput="loadTrips()">
+                </div>
+                <div class="list-container" id="trips-list">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Bookings Section -->
+            <section id="section-bookings" class="page-section hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Bookings</h1>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-outline" onclick="exportBookingsCSV()"><i class="ph ph-download-simple"></i> Export CSV</button>
+                        <button class="btn-gold" onclick="openModal('modal-booking')"><i class="ph ph-plus"></i> New Booking</button>
+                    </div>
+                </div>
+                <div class="controls-bar" style="flex-wrap: nowrap;">
+                    <input type="text" id="search-bookings" placeholder="Search by name or Booking ID..." oninput="loadBookings()" style="flex: 1; min-width: 0;">
+                    <select id="filter-bookings" onchange="loadBookings()" style="flex: none; width: auto;">
+                        <option value="active">Active Only</option>
+                        <option value="closed">Closed Only</option>
+                        <option value="all">All Bookings</option>
+                    </select>
+                </div>
+                <div class="list-container" id="bookings-list">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Enquiries Section -->
+            <section id="section-enquiries" class="page-section hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Enquiries</h1>
+                    <button class="btn-outline" onclick="exportEnquiriesCSV()"><i class="ph ph-download-simple"></i> Export CSV</button>
+                </div>
+                <div class="controls-bar" style="flex-wrap: nowrap;">
+                    <input type="text" id="search-enquiries" placeholder="Search by name or email..." oninput="loadEnquiries()" style="flex: 1; min-width: 0;">
+                    <select id="sort-enquiries" onchange="loadEnquiries()" style="flex: none; width: auto;">
+                        <option value="oldest">Oldest First</option>
+                        <option value="newest">Newest First</option>
+                    </select>
+                    <select id="filter-enquiries" onchange="loadEnquiries()" style="flex: none; width: auto;">
+                        <option value="pending">Pending Only</option>
+                        <option value="done">Done Only</option>
+                        <option value="all">All Enquiries</option>
+                    </select>
+                </div>
+                <div class="list-container" id="enquiries-list">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Admins Section -->
+            <section id="section-admins" class="page-section hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Admins</h1>
+                    <button class="btn-gold" onclick="openModal('modal-admin')"><i class="ph ph-plus"></i> Add Admin</button>
+                </div>
+                <div class="controls-bar">
+                    <input type="text" id="search-admins" placeholder="Search by Admin ID..." oninput="loadAdmins()">
+                </div>
+                <div class="list-container" id="admins-list">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Trip Modal -->
+    <div class="modal-backdrop" id="modal-trip">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="trip-modal-title">New Trip</h2>
+                <button class="modal-close" onclick="closeModal('modal-trip')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="trip-form" onsubmit="event.preventDefault(); saveTrip();">
+                    <input type="hidden" id="trip-id">
+                    <div class="grid-2 mb-4">
+                        <div class="form-group">
+                            <label>Trip Title</label>
+                            <input type="text" id="trip-title" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Price (USD)</label>
+                            <input type="number" id="trip-price" placeholder="e.g. 1500" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="grid-2 mb-4">
+                        <div class="form-group">
+                            <label>Reference Media URL</label>
+                            <input type="url" id="trip-media" placeholder="https://...">
+                        </div>
+                        <div class="form-group">
+                            <label>Thumbnail Image</label>
+                            <input type="file" id="trip-thumbnail" accept="image/*">
+                            <img id="trip-thumb-preview" src="" style="width: 100px; margin-top: 10px; display: none; border-radius: 4px;">
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label style="margin: 0; color: var(--accent-color); font-weight: bold; font-family: var(--font-heading);">Tags (Travel Style & State)</label>
+                            <button type="button" class="btn-outline" style="padding: 5px 10px; font-size: 0.8rem;" onclick="openTagsModal()"><i class="ph ph-tag"></i> Manage Tags</button>
+                        </div>
+                        <div id="trip-tags-display" style="display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: rgba(0,0,0,0.02);">
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">No tags selected</span>
+                        </div>
+                    </div>
+
+                    <h3 class="mb-2" style="color: var(--accent-color);">Available Dates</h3>
+                    <div id="trip-dates" class="dynamic-list mb-4">
+                        <!-- Dates added here -->
+                    </div>
+                    <button type="button" class="btn-outline mb-4" onclick="addTripDate()"><i class="ph ph-plus"></i> Add Date</button>
+
+                    <h3 class="mb-2" style="color: var(--accent-color);">Day-wise Itinerary</h3>
+                    <div id="trip-days" class="dynamic-list mb-4">
+                        <!-- Days added here -->
+                    </div>
+                    <button type="button" class="btn-outline mb-4" onclick="addTripDay()"><i class="ph ph-plus"></i> Add Day</button>
+
+                    <div class="grid-2">
+                        <div>
+                            <h3 class="mb-2" style="color: var(--success);">What's Included</h3>
+                            <div id="trip-included" class="dynamic-list"></div>
+                            <button type="button" class="btn-outline mt-4" onclick="addListPoint('trip-included')"><i class="ph ph-plus"></i> Add Point</button>
+                        </div>
+                        <div>
+                            <h3 class="mb-2" style="color: var(--error);">What's Not Included</h3>
+                            <div id="trip-excluded" class="dynamic-list"></div>
+                            <button type="button" class="btn-outline mt-4" onclick="addListPoint('trip-excluded')"><i class="ph ph-plus"></i> Add Point</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('modal-trip')">Cancel</button>
+                <button class="btn-gold" type="button" onclick="saveTrip()">Save Trip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tags Selection Modal -->
+    <div class="modal-backdrop" id="modal-tags" style="z-index: 1050;">
+        <div class="modal-content medium">
+            <div class="modal-header">
+                <h2>Select Tags</h2>
+                <button class="modal-close" onclick="closeModal('modal-tags')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4">
+                    <h3 style="color: var(--accent-color); margin-bottom: 10px; font-size: 1.1rem;">Travel Style</h3>
+                    <div id="tags-style-container" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <div>
+                    <h3 style="color: var(--accent-color); margin-bottom: 10px; font-size: 1.1rem;">State</h3>
+                    <div id="tags-state-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px;">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('modal-tags')">Cancel</button>
+                <button class="btn-gold" type="button" onclick="applyTags()">Apply Tags</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal-backdrop" id="modal-booking">
+        <div class="modal-content medium">
+            <div class="modal-header">
+                <h2>New Booking</h2>
+                <button class="modal-close" onclick="closeModal('modal-booking')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="booking-form" onsubmit="event.preventDefault(); saveBooking();">
+                    <div class="grid-2 mb-4">
+                        <div class="form-group">
+                            <label>Admin</label>
+                            <select id="booking-admin" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Trip / Event</label>
+                            <select id="booking-trip" required></select>
+                        </div>
+                    </div>
+                    <h3 class="mb-2" style="color: var(--accent-color);">Customer Details</h3>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Full Name</label><input type="text" id="booking-name" required></div>
+                        <div class="form-group"><label>Mobile Number</label><input type="tel" id="booking-mobile" required></div>
+                        <div class="form-group"><label>Email ID</label><input type="email" id="booking-email"></div>
+                        <div class="form-group"><label>Age</label><input type="number" id="booking-age"></div>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label>Address</label>
+                        <textarea id="booking-address" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="booking-status">
+                            <option value="active">Active</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('modal-booking')">Cancel</button>
+                <button class="btn-gold" type="button" onclick="saveBooking()">Save Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Detail Modal -->
+    <div class="modal-backdrop" id="modal-booking-detail">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h2>Booking Detail</h2>
+                <button class="modal-close" onclick="closeModal('modal-booking-detail')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body" id="booking-detail-content">
+                <!-- Populated by JS -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('modal-booking-detail')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enquiry Detail Modal -->
+    <div class="modal-backdrop" id="modal-enquiry-detail">
+        <div class="modal-content medium">
+            <div class="modal-header">
+                <h2>Enquiry Details</h2>
+                <button class="modal-close" onclick="closeModal('modal-enquiry-detail')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body" id="enquiry-detail-content">
+                <!-- Populated by JS -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('modal-enquiry-detail')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div class="modal-backdrop" id="modal-admin">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h2 id="admin-modal-title">Add Admin</h2>
+                <button class="modal-close" onclick="closeModal('modal-admin')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="admin-form" onsubmit="event.preventDefault(); initiateAdminSave();">
+                    <input type="hidden" id="admin-edit-mode" value="false">
+                    <div class="form-group">
+                        <label>Admin ID</label>
+                        <input type="text" id="admin-id" placeholder="6-digit ID" maxlength="6" pattern="\d{6}" required>
+                        <small style="color: var(--text-muted);">Must be unique.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Admin Name</label>
+                        <input type="text" id="admin-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="admin-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="admin-password-confirm" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('modal-admin')">Cancel</button>
+                <button class="btn-gold" type="button" onclick="initiateAdminSave()">Proceed <i class="ph ph-arrow-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Detail Modal -->
+    <div class="modal-backdrop" id="modal-admin-detail">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h2>Admin Profile</h2>
+                <button class="modal-close" onclick="closeModal('modal-admin-detail')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body" id="admin-detail-content">
+                <!-- Populated by JS -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('modal-admin-detail')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Verification Modal -->
+    <div class="modal-backdrop" id="modal-auth-verify">
+        <div class="modal-content small">
+            <div class="modal-header" style="border-bottom-color: var(--error);">
+                <h2 style="color: var(--error);"><i class="ph ph-shield-warning"></i> Security Verification</h2>
+                <button class="modal-close" onclick="closeModal('modal-auth-verify')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="verify-form" onsubmit="event.preventDefault(); executeVerifiedAction();">
+                    <p class="mb-4" style="color: var(--text-muted);">Please enter your current admin credentials to confirm this action.</p>
+                    <div class="form-group">
+                        <label>Your Admin ID</label>
+                        <input type="text" id="verify-id" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Password</label>
+                        <input type="password" id="verify-password" required>
+                    </div>
+                    <div id="verify-error" style="color: var(--error); font-size: 0.9rem;"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('modal-auth-verify')">Cancel</button>
+                <button class="btn-gold" style="background: var(--error); color: white;" onclick="executeVerifiedAction()">Confirm Action</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast" class="toast">Message</div>
+
+    <script>
+        // Data Models & Initialization
+        const defaultData = {
+            rathi_admins: [{ id: "100001", password: "admin123", name: "Super Admin", addedBy: "system", dateAdded: new Date().toISOString().split('T')[0] }],
+            rathi_trips: [
+                { id: "trip1", title: "Maldives Luxury Escape", media: "", thumb: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=200", days: [{title: "Arrival", desc: "Arrival & Leisure"}, {title: "Experience", desc: "Water Villa Experience"}, {title: "Departure", desc: "Departure"}], included: ["Flights", "Stay", "Breakfast"], excluded: ["Personal Expenses"], price: 1200, dates: [{from: "2026-06-01", to: "2026-06-07"}], tags: ["Relaxation", "Cultural"] },
+                { id: "trip2", title: "Swiss Alps Retreat", media: "", thumb: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=200", days: [{title: "Arrival", desc: "Zurich Arrival"}, {title: "Tour", desc: "Interlaken Tour"}, {title: "Explore", desc: "Jungfraujoch"}, {title: "Departure", desc: "Departure"}], included: ["Swiss Pass", "Hotels"], excluded: ["Visa"], price: 2500, dates: [{from: "2026-07-10", to: "2026-07-20"}], tags: ["Adventure"] },
+                { id: "trip3", title: "Dubai Golden Sands", media: "", thumb: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=200", days: [{title: "City Tour", desc: "City Tour"}, {title: "Safari", desc: "Desert Safari"}, {title: "Burj Khalifa", desc: "Burj Khalifa"}], included: ["Transfers", "Visa", "Stay"], excluded: ["Flight"], price: 800, dates: [{from: "2026-08-05", to: "2026-08-10"}], tags: ["Relaxation"] }
+            ],
+            rathi_bookings: [
+                { id: "RITH-A1B2C3", adminId: "100001", tripId: "trip1", tripTitle: "Maldives Luxury Escape", name: "John Doe", mobile: "9876543210", email: "john@example.com", age: "35", address: "Mumbai, India", status: "active", date: new Date().toISOString().split('T')[0] },
+                { id: "RITH-X9Y8Z7", adminId: "100001", tripId: "trip3", tripTitle: "Dubai Golden Sands", name: "Jane Smith", mobile: "9123456780", email: "jane@example.com", age: "28", address: "Delhi, India", status: "closed", date: new Date().toISOString().split('T')[0] }
+            ],
+            rathi_enquiries: [
+                { id: "enq1", name: "Alice Brown", email: "alice@test.com", mobile: "8888888888", tripId: "trip1", status: "pending", date: "2023-10-01" },
+                { id: "enq2", name: "Bob Green", email: "bob@test.com", mobile: "7777777777", tripId: "trip2", status: "pending", date: "2023-10-02" },
+                { id: "enq3", name: "Charlie White", email: "charles@test.com", mobile: "6666666666", tripId: "trip3", status: "done", date: "2023-10-03" },
+                { id: "enq4", name: "David Black", email: "david@test.com", mobile: "5555555555", tripId: "trip1", status: "pending", date: "2023-10-04" },
+                { id: "enq5", name: "Eve Gray", email: "eve@test.com", mobile: "4444444444", tripId: "trip2", status: "done", date: "2023-10-05" }
+            ],
+            rathi_session: null
+        };
+
+        // Initialize LocalStorage
+        Object.keys(defaultData).forEach(key => {
+            if (!localStorage.getItem(key)) {
+                localStorage.setItem(key, JSON.stringify(defaultData[key]));
+            }
+        });
+
+        const getData = (key) => JSON.parse(localStorage.getItem(key));
+        const setData = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+
+        // State
+        let currentAdmin = getData('rathi_session');
+        let pendingAuthAction = null; // Stores function to execute after auth verify
+
+        // --- Core Functions ---
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast show ${type}`;
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            if(id === 'modal-auth-verify') {
+                document.getElementById('verify-password').value = '';
+                document.getElementById('verify-error').textContent = '';
+                pendingAuthAction = null;
+            }
+        }
+
+        function downloadCSV(csv, filename) {
+            const csvFile = new Blob([csv], {type: "text/csv"});
+            const downloadLink = document.createElement("a");
+            downloadLink.download = filename;
+            downloadLink.href = window.URL.createObjectURL(csvFile);
+            downloadLink.style.display = "none";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+
+        function escapeCSV(val) {
+            if (val === null || val === undefined) return '""';
+            let str = String(val).replace(/"/g, '""');
+            return `"${str}"`;
+        }
+
+        // --- Auth & Navigation ---
+
+        function checkAuth() {
+            if (currentAdmin) {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+                document.getElementById('current-admin-name').textContent = currentAdmin.name;
+                document.getElementById('current-admin-id').textContent = currentAdmin.id;
+                loadDashboard();
+            } else {
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('app-container').classList.add('hidden');
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('login-id').value;
+            const pass = document.getElementById('login-password').value;
+            const admins = getData('rathi_admins');
+            
+            const admin = admins.find(a => a.id === id && a.password === pass);
+            if (admin) {
+                setData('rathi_session', { id: admin.id, name: admin.name });
+                currentAdmin = getData('rathi_session');
+                checkAuth();
+            } else {
+                document.getElementById('login-error').textContent = 'Invalid Admin ID or Password';
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            setData('rathi_session', null);
+            currentAdmin = null;
+            checkAuth();
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+                const target = link.getAttribute('data-target');
+                document.getElementById(`section-${target}`).classList.remove('hidden');
+
+                if(target === 'dashboard') loadDashboard();
+                if(target === 'trips') loadTrips();
+                if(target === 'enquiries') loadEnquiries();
+                if(target === 'bookings') loadBookings();
+                if(target === 'admins') loadAdmins();
+            });
+        });
+
+        // --- Dashboard ---
+
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function loadDashboard() {
+            const trips = getData('rathi_trips').length;
+            const enquiries = getData('rathi_enquiries').filter(e => e.status === 'pending').length;
+            const bookings = getData('rathi_bookings').length;
+            const deals = getData('rathi_bookings').filter(b => b.status === 'closed').length;
+
+            animateValue(document.getElementById('stat-trips'), 0, trips, 1000);
+            animateValue(document.getElementById('stat-enquiries'), 0, enquiries, 1000);
+            animateValue(document.getElementById('stat-bookings'), 0, bookings, 1000);
+            animateValue(document.getElementById('stat-deals'), 0, deals, 1000);
+        }
+
+        // --- Trips ---
+
+        function loadTrips() {
+            let trips = getData('rathi_trips');
+            const searchVal = document.getElementById('search-trips')?.value.toLowerCase() || '';
+            
+            if(searchVal) {
+                trips = trips.filter(t => t.title.toLowerCase().includes(searchVal) || t.id.toLowerCase().includes(searchVal));
+            }
+
+            const container = document.getElementById('trips-list');
+            container.innerHTML = '';
+            
+            trips.forEach(trip => {
+                container.innerHTML += `
+                    <div class="list-card">
+                        <img src="${trip.thumb || 'https://via.placeholder.com/80?text=No+Image'}" class="trip-thumb" alt="Thumb">
+                        <div class="list-content">
+                            <h4>${trip.title}</h4>
+                            <p>${trip.days.length} Days | Price: $${trip.price || 0} | ID: ${trip.id}</p>
+                        </div>
+                        <div class="list-actions">
+                            <button class="btn-icon" onclick="editTrip('${trip.id}')" title="Edit"><i class="ph ph-pencil-simple"></i></button>
+                            <button class="btn-icon delete" onclick="initiateDeleteTrip('${trip.id}')" title="Delete"><i class="ph ph-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Dynamic Form Helpers
+        function addTripDate(from = '', to = '') {
+            const container = document.getElementById('trip-dates');
+            const div = document.createElement('div');
+            div.className = 'dynamic-item';
+            div.innerHTML = `
+                <div style="flex-grow: 1; display: flex; gap: 10px;">
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.8rem; color: var(--text-muted);">From</label>
+                        <input type="date" class="date-from" value="${from}" required>
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.8rem; color: var(--text-muted);">To</label>
+                        <input type="date" class="date-to" value="${to}" required>
+                    </div>
+                </div>
+                <button type="button" class="btn-icon delete" style="margin-top: 15px;" onclick="this.parentElement.remove()"><i class="ph ph-x"></i></button>
+            `;
+            container.appendChild(div);
+        }
+
+        function addTripDay(title = '', desc = '') {
+            const container = document.getElementById('trip-days');
+            const count = container.children.length + 1;
+            const div = document.createElement('div');
+            div.className = 'dynamic-item';
+            div.style.alignItems = 'flex-start';
+            div.innerHTML = `
+                <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 0.8rem; color: var(--text-muted); margin:0;">Day ${count}</label>
+                    <input type="text" class="day-title" placeholder="Day Title (e.g., Arrival in Delhi)" value="${title}" required>
+                    <textarea rows="2" class="day-desc" placeholder="Day Description..." required>${desc}</textarea>
+                </div>
+                <button type="button" class="btn-icon delete" style="margin-top: 25px;" onclick="this.parentElement.remove()"><i class="ph ph-x"></i></button>
+            `;
+            container.appendChild(div);
+        }
+
+        function addListPoint(containerId, content = '') {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = 'dynamic-item';
+            div.innerHTML = `
+                <input type="text" class="point-input" value="${content}" required style="flex-grow: 1;">
+                <button type="button" class="btn-icon delete" onclick="this.parentElement.remove()"><i class="ph ph-x"></i></button>
+            `;
+            container.appendChild(div);
+        }
+
+        // File to Base64
+        function getBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        document.getElementById('trip-thumbnail').addEventListener('change', async function(e) {
+            if(e.target.files[0]) {
+                const b64 = await getBase64(e.target.files[0]);
+                document.getElementById('trip-thumb-preview').src = b64;
+                document.getElementById('trip-thumb-preview').style.display = 'block';
+            }
+        });
+
+        // Tags Logic
+        const TRAVEL_STYLES = ['Adventure', 'Cultural', 'Wildlife', 'Relaxation', 'Food & Wine', 'History'];
+        const INDIAN_STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi'];
+        let currentTripTags = [];
+
+        function renderTagsSelection() {
+            const styleContainer = document.getElementById('tags-style-container');
+            styleContainer.innerHTML = TRAVEL_STYLES.map(tag => `
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; background: var(--bg-color); padding: 5px 10px; border-radius: 4px; border: 1px solid var(--border-color); font-size: 0.9rem;">
+                    <input type="checkbox" class="tag-checkbox" value="${tag}" ${currentTripTags.includes(tag) ? 'checked' : ''} style="width: auto; padding: 0; margin: 0; flex-shrink: 0;"> ${tag}
+                </label>
+            `).join('');
+
+            const stateContainer = document.getElementById('tags-state-container');
+            stateContainer.innerHTML = INDIAN_STATES.map(tag => `
+                <label style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px; cursor: pointer; font-size: 0.9rem; text-align: left;">
+                    <input type="checkbox" class="tag-checkbox" value="${tag}" ${currentTripTags.includes(tag) ? 'checked' : ''} style="width: auto; padding: 0; margin: 3px 0 0 0; flex-shrink: 0;">
+                    <span style="line-height: 1.2;">${tag}</span>
+                </label>
+            `).join('');
+        }
+
+        function renderTagsDisplay() {
+            const display = document.getElementById('trip-tags-display');
+            if(currentTripTags.length === 0) {
+                display.innerHTML = '<span style="color: var(--text-muted); font-size: 0.9rem;">No tags selected</span>';
+            } else {
+                display.innerHTML = currentTripTags.map(tag => `<span class="badge" style="background: var(--accent-color); color: white;">${tag}</span>`).join('');
+            }
+        }
+
+        function openTagsModal() {
+            renderTagsSelection();
+            openModal('modal-tags');
+        }
+
+        function applyTags() {
+            const checkboxes = document.querySelectorAll('.tag-checkbox:checked');
+            currentTripTags = Array.from(checkboxes).map(cb => cb.value);
+            renderTagsDisplay();
+            closeModal('modal-tags');
+        }
+
+        // Reset Modal Form
+        function resetTripModal() {
+            document.getElementById('trip-form').reset();
+            document.getElementById('trip-id').value = '';
+            document.getElementById('trip-thumb-preview').style.display = 'none';
+            document.getElementById('trip-thumb-preview').src = '';
+            document.getElementById('trip-days').innerHTML = '';
+            document.getElementById('trip-included').innerHTML = '';
+            document.getElementById('trip-excluded').innerHTML = '';
+            document.getElementById('trip-price').value = '';
+            document.getElementById('trip-dates').innerHTML = '';
+            document.getElementById('trip-modal-title').textContent = 'New Trip';
+            currentTripTags = [];
+            renderTagsDisplay();
+            // Defaults
+            addTripDay();
+            addListPoint('trip-included');
+            addListPoint('trip-excluded');
+            addTripDate();
+        }
+
+        document.querySelector('button[onclick="openModal(\'modal-trip\')"]').addEventListener('click', resetTripModal);
+
+        async function saveTrip() {
+            const form = document.getElementById('trip-form');
+            if(!form.checkValidity()) { form.reportValidity(); return; }
+
+            const id = document.getElementById('trip-id').value || 'TRIP' + Math.floor(Math.random()*10000);
+            const title = document.getElementById('trip-title').value;
+            const price = document.getElementById('trip-price').value;
+            const media = document.getElementById('trip-media').value;
+            
+            let thumb = document.getElementById('trip-thumb-preview').src;
+            if(!thumb || thumb === location.href) thumb = ""; // handle empty src
+
+            const dayElements = document.querySelectorAll('#trip-days .dynamic-item');
+            const days = Array.from(dayElements).map(el => ({
+                title: el.querySelector('.day-title').value,
+                desc: el.querySelector('.day-desc').value
+            }));
+            const included = Array.from(document.querySelectorAll('#trip-included .point-input')).map(el => el.value);
+            const excluded = Array.from(document.querySelectorAll('#trip-excluded .point-input')).map(el => el.value);
+            
+            const dateElements = document.querySelectorAll('#trip-dates .dynamic-item');
+            const dates = Array.from(dateElements).map(el => ({
+                from: el.querySelector('.date-from').value,
+                to: el.querySelector('.date-to').value
+            }));
+
+            const trips = getData('rathi_trips');
+            const existingIdx = trips.findIndex(t => t.id === id);
+            
+            const tripData = { id, title, price, media, thumb, days, included, excluded, dates, tags: currentTripTags };
+
+            if(existingIdx >= 0) trips[existingIdx] = tripData;
+            else trips.push(tripData);
+
+            setData('rathi_trips', trips);
+            closeModal('modal-trip');
+            loadTrips();
+            showToast('Trip saved successfully!');
+        }
+
+        function editTrip(id) {
+            resetTripModal();
+            const trip = getData('rathi_trips').find(t => t.id === id);
+            if(!trip) return;
+
+            document.getElementById('trip-modal-title').textContent = 'Edit Trip';
+            document.getElementById('trip-id').value = trip.id;
+            document.getElementById('trip-title').value = trip.title;
+            document.getElementById('trip-price').value = trip.price || '';
+            document.getElementById('trip-media').value = trip.media;
+            
+            if(trip.thumb) {
+                document.getElementById('trip-thumb-preview').src = trip.thumb;
+                document.getElementById('trip-thumb-preview').style.display = 'block';
+            }
+
+            document.getElementById('trip-dates').innerHTML = '';
+            if(trip.dates && trip.dates.length > 0) {
+                trip.dates.forEach(d => addTripDate(d.from, d.to));
+            } else {
+                addTripDate();
+            }
+
+            currentTripTags = trip.tags || [];
+            renderTagsDisplay();
+
+            document.getElementById('trip-days').innerHTML = '';
+            trip.days.forEach(d => {
+                if(typeof d === 'string') addTripDay('Day', d);
+                else addTripDay(d.title, d.desc);
+            });
+            
+            document.getElementById('trip-included').innerHTML = '';
+            trip.included.forEach(i => addListPoint('trip-included', i));
+            
+            document.getElementById('trip-excluded').innerHTML = '';
+            trip.excluded.forEach(e => addListPoint('trip-excluded', e));
+
+            openModal('modal-trip');
+        }
+
+        function initiateDeleteTrip(id) {
+            requestAuthVerification(() => {
+                let trips = getData('rathi_trips');
+                trips = trips.filter(t => t.id !== id);
+                setData('rathi_trips', trips);
+                loadTrips();
+                showToast('Trip deleted successfully!');
+            });
+        }
+
+        // --- Enquiries ---
+
+        function loadEnquiries() {
+            let enquiries = getData('rathi_enquiries');
+            const searchVal = document.getElementById('search-enquiries')?.value.toLowerCase() || '';
+            const filterVal = document.getElementById('filter-enquiries')?.value || 'all';
+            const sort = document.getElementById('sort-enquiries')?.value || 'oldest';
+
+            if(searchVal) {
+                enquiries = enquiries.filter(e => e.name.toLowerCase().includes(searchVal) || e.email.toLowerCase().includes(searchVal));
+            }
+
+            if(filterVal === 'pending') {
+                enquiries = enquiries.filter(e => e.status === 'pending');
+            } else if(filterVal === 'done') {
+                enquiries = enquiries.filter(e => e.status === 'done');
+            }
+
+            enquiries.sort((a, b) => {
+                const dateA = new Date(a.date);
+                const dateB = new Date(b.date);
+                return sort === 'newest' ? dateB - dateA : dateA - dateB;
+            });
+
+            const container = document.getElementById('enquiries-list');
+            container.innerHTML = '';
+            
+            enquiries.forEach(enq => {
+                const trip = getData('rathi_trips').find(t => t.id === enq.tripId);
+                const eventTitle = trip ? trip.title : (enq.message ? 'Message attached' : 'General Enquiry');
+                
+                container.innerHTML += `
+                    <div class="list-card">
+                        <div class="list-content clickable" onclick="viewEnquiry('${enq.id}')">
+                            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 5px;">
+                                <h4 style="margin: 0;">${enq.name}</h4>
+                                <span class="badge ${enq.status}">${enq.status}</span>
+                            </div>
+                            <p>${enq.date} | Event: ${eventTitle}</p>
+                        </div>
+                        <div class="list-actions">
+                            <button class="btn-outline" onclick="toggleEnquiryStatus('${enq.id}')" style="font-size: 0.8rem;">
+                                Mark ${enq.status === 'pending' ? 'Done' : 'Pending'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function toggleEnquiryStatus(id) {
+            let enquiries = getData('rathi_enquiries');
+            let enq = enquiries.find(e => e.id === id);
+            enq.status = enq.status === 'pending' ? 'done' : 'pending';
+            setData('rathi_enquiries', enquiries);
+            loadEnquiries();
+        }
+
+        function viewEnquiry(id) {
+            const enq = getData('rathi_enquiries').find(e => e.id === id);
+            const trip = getData('rathi_trips').find(t => t.id === enq.tripId);
+            
+            let eventDetailsHtml = `<div style="color: var(--text-muted);">${enq.message || 'No specific event details available.'}</div>`;
+            if (trip) {
+                eventDetailsHtml = `
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <img src="${trip.thumb || 'https://via.placeholder.com/80?text=No+Image'}" style="width: 80px; height: 60px; object-fit: cover; border-radius: 4px;">
+                        <div>
+                            <div style="font-weight: bold; color: var(--accent-color); font-size: 1.1rem;">${trip.title}</div>
+                            <div style="font-size: 0.9rem; color: var(--text-muted);">${trip.days ? trip.days.length : 0} Days | Price: $${trip.price || 0}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const content = `
+                <div class="detail-row"><div class="detail-label">Name</div><div class="detail-value">${enq.name}</div></div>
+                <div class="detail-row"><div class="detail-label">Email</div><div class="detail-value">${enq.email}</div></div>
+                <div class="detail-row"><div class="detail-label">Mobile</div><div class="detail-value">${enq.mobile}</div></div>
+                <div class="detail-row"><div class="detail-label">Date</div><div class="detail-value">${enq.date}</div></div>
+                <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value"><span class="badge ${enq.status}">${enq.status}</span></div></div>
+                <div class="detail-row mt-4">
+                    <div class="detail-label">Event Enquired</div>
+                    <div class="detail-value" style="background: rgba(0,0,0,0.02); padding: 15px; border-radius: 4px; margin-top:5px; border: 1px solid var(--border-color);">
+                        ${eventDetailsHtml}
+                    </div>
+                </div>
+            `;
+            document.getElementById('enquiry-detail-content').innerHTML = content;
+            openModal('modal-enquiry-detail');
+        }
+
+        function exportEnquiriesCSV() {
+            const enquiries = getData('rathi_enquiries');
+            if(enquiries.length === 0) { showToast('No enquiries to export', 'error'); return; }
+            
+            const headers = ['Customer Name', 'Enquiry ID', 'Email', 'Mobile', 'Event (Trip)', 'Message', 'Status', 'Date'];
+            let csvContent = headers.join(',') + '\n';
+            
+            enquiries.forEach(enq => {
+                const trip = getData('rathi_trips').find(t => t.id === enq.tripId);
+                const eventTitle = trip ? trip.title : (enq.message ? 'Message attached' : 'General Enquiry');
+                
+                const row = [
+                    enq.name, enq.id, enq.email, enq.mobile, eventTitle, enq.message || '', enq.status, enq.date
+                ].map(escapeCSV);
+                csvContent += row.join(',') + '\n';
+            });
+            
+            downloadCSV(csvContent, 'Enquiries_Export.csv');
+        }
+
+        // --- Bookings ---
+
+        function loadBookings() {
+            let bookings = getData('rathi_bookings');
+            const searchVal = document.getElementById('search-bookings')?.value.toLowerCase() || '';
+            const filterVal = document.getElementById('filter-bookings')?.value || 'all';
+
+            if(filterVal === 'active') {
+                bookings = bookings.filter(b => b.status === 'active');
+            } else if(filterVal === 'closed') {
+                bookings = bookings.filter(b => b.status === 'closed');
+            }
+            if(searchVal) {
+                bookings = bookings.filter(b => b.id.toLowerCase().includes(searchVal) || b.name.toLowerCase().includes(searchVal));
+            }
+
+            const container = document.getElementById('bookings-list');
+            container.innerHTML = '';
+            
+            bookings.forEach(b => {
+                container.innerHTML += `
+                    <div class="list-card clickable" onclick="viewBooking('${b.id}')">
+                        <div class="list-content">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <h4 style="color: var(--accent-color);">${b.id}</h4>
+                                    <p><strong>${b.name}</strong> - ${b.tripTitle}</p>
+                                </div>
+                                <span class="badge ${b.status}">${b.status}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function exportBookingsCSV() {
+            const bookings = getData('rathi_bookings');
+            if(bookings.length === 0) { showToast('No bookings to export', 'error'); return; }
+            
+            const headers = ['Booking ID', 'Admin ID', 'Trip ID', 'Trip Title', 'Customer Name', 'Mobile', 'Email', 'Age', 'Address', 'Status', 'Date'];
+            let csvContent = headers.join(',') + '\n';
+            
+            bookings.forEach(b => {
+                const row = [
+                    b.id, b.adminId, b.tripId, b.tripTitle, b.name, b.mobile, b.email, b.age, b.address, b.status, b.date
+                ].map(escapeCSV);
+                csvContent += row.join(',') + '\n';
+            });
+            
+            downloadCSV(csvContent, 'Bookings_Export.csv');
+        }
+
+        document.querySelector('button[onclick="openModal(\'modal-booking\')"]').addEventListener('click', () => {
+            document.getElementById('booking-form').reset();
+            
+            // Populate Dropdowns
+            const adminSelect = document.getElementById('booking-admin');
+            adminSelect.innerHTML = getData('rathi_admins').map(a => `<option value="${a.id}">${a.name} (${a.id})</option>`).join('');
+            
+            const tripSelect = document.getElementById('booking-trip');
+            tripSelect.innerHTML = getData('rathi_trips').map(t => `<option value="${t.id}">${t.title}</option>`).join('');
+        });
+
+        function saveBooking() {
+            const form = document.getElementById('booking-form');
+            if(!form.checkValidity()) { form.reportValidity(); return; }
+
+            const generateId = () => {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                let result = '';
+                for(let i=0; i<6; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
+                return 'RITH-' + result;
+            };
+
+            const tripId = document.getElementById('booking-trip').value;
+            const tripTitle = getData('rathi_trips').find(t => t.id === tripId)?.title || '';
+
+            const booking = {
+                id: generateId(),
+                adminId: document.getElementById('booking-admin').value,
+                tripId: tripId,
+                tripTitle: tripTitle,
+                name: document.getElementById('booking-name').value,
+                mobile: document.getElementById('booking-mobile').value,
+                email: document.getElementById('booking-email').value,
+                age: document.getElementById('booking-age').value,
+                address: document.getElementById('booking-address').value,
+                status: document.getElementById('booking-status').value,
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            const bookings = getData('rathi_bookings');
+            bookings.unshift(booking); // Add to beginning
+            setData('rathi_bookings', bookings);
+            
+            closeModal('modal-booking');
+            loadBookings();
+            showToast(`Booking ${booking.id} created!`);
+        }
+
+        function viewBooking(id) {
+            const b = getData('rathi_bookings').find(x => x.id === id);
+            const content = `
+                <div class="grid-2">
+                    <div class="detail-row"><div class="detail-label">Booking ID</div><div class="detail-value" style="color: var(--accent-color); font-weight:bold;">${b.id}</div></div>
+                    <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value"><span class="badge ${b.status}">${b.status}</span></div></div>
+                    <div class="detail-row"><div class="detail-label">Customer Name</div><div class="detail-value">${b.name}</div></div>
+                    <div class="detail-row"><div class="detail-label">Mobile / Email</div><div class="detail-value">${b.mobile}<br>${b.email||'N/A'}</div></div>
+                    <div class="detail-row"><div class="detail-label">Trip</div><div class="detail-value">${b.tripTitle}</div></div>
+                    <div class="detail-row"><div class="detail-label">Handled By Admin ID</div><div class="detail-value">${b.adminId}</div></div>
+                </div>
+                <div class="detail-row mt-4"><div class="detail-label">Address</div><div class="detail-value">${b.address || 'N/A'}</div></div>
+            `;
+            document.getElementById('booking-detail-content').innerHTML = content;
+            openModal('modal-booking-detail');
+        }
+
+        // --- Admins ---
+
+        function loadAdmins() {
+            let admins = getData('rathi_admins');
+            const searchVal = document.getElementById('search-admins')?.value.toLowerCase() || '';
+
+            if(searchVal) {
+                admins = admins.filter(a => a.id.toLowerCase().includes(searchVal));
+            }
+
+            const container = document.getElementById('admins-list');
+            container.innerHTML = '';
+            
+            const isSuperAdmin = currentAdmin.id === '100001';
+
+            admins.forEach(adm => {
+                let actionsHtml = `<button class="btn-icon" onclick="viewAdmin('${adm.id}')" title="View"><i class="ph ph-eye"></i></button>`;
+                
+                if (isSuperAdmin || adm.id === currentAdmin.id) {
+                    actionsHtml += `<button class="btn-icon" onclick="editAdmin('${adm.id}')" title="Edit Admin"><i class="ph ph-pencil-simple"></i></button>`;
+                }
+
+                if (isSuperAdmin && adm.addedBy !== 'system') {
+                    actionsHtml += `<button class="btn-icon delete" onclick="initiateDeleteAdmin('${adm.id}')" title="Delete"><i class="ph ph-trash"></i></button>`;
+                }
+
+                container.innerHTML += `
+                    <div class="list-card">
+                        <div class="list-content">
+                            <h4>${adm.name} <span style="color:var(--accent-color);">#${adm.id}</span></h4>
+                            <p>Added: ${adm.dateAdded} | By: ${adm.addedBy}</p>
+                        </div>
+                        <div class="list-actions">
+                            ${actionsHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        document.querySelector('button[onclick="openModal(\'modal-admin\')"]').addEventListener('click', () => {
+            document.getElementById('admin-form').reset();
+            document.getElementById('admin-edit-mode').value = 'false';
+            document.getElementById('admin-id').disabled = false;
+            document.getElementById('admin-name').disabled = false;
+            document.getElementById('admin-modal-title').textContent = 'Add Admin';
+        });
+
+        function initiateAdminSave() {
+            const form = document.getElementById('admin-form');
+            if(!form.checkValidity()) { form.reportValidity(); return; }
+
+            const id = document.getElementById('admin-id').value;
+            const pass = document.getElementById('admin-password').value;
+            const confirm = document.getElementById('admin-password-confirm').value;
+            const isEdit = document.getElementById('admin-edit-mode').value === 'true';
+
+            if(pass !== confirm) {
+                showToast("Passwords do not match", "error");
+                return;
+            }
+
+            if(!isEdit) {
+                const admins = getData('rathi_admins');
+                if(admins.find(a => a.id === id)) {
+                    showToast("Admin ID already exists!", "error");
+                    return;
+                }
+            }
+
+            requestAuthVerification(() => {
+                const admins = getData('rathi_admins');
+                if(isEdit) {
+                    const idx = admins.findIndex(a => a.id === id);
+                    admins[idx].password = pass;
+                    if (currentAdmin.id === '100001') {
+                        admins[idx].name = document.getElementById('admin-name').value;
+                        if (id === currentAdmin.id) {
+                            currentAdmin.name = admins[idx].name;
+                            setData('rathi_session', currentAdmin);
+                            document.getElementById('current-admin-name').textContent = currentAdmin.name;
+                        }
+                    }
+                    showToast("Admin updated!");
+                } else {
+                    const newAdmin = {
+                        id: id,
+                        name: document.getElementById('admin-name').value,
+                        password: pass,
+                        addedBy: currentAdmin.id,
+                        dateAdded: new Date().toISOString().split('T')[0]
+                    };
+                    admins.push(newAdmin);
+                    showToast("New Admin added successfully!");
+                }
+                setData('rathi_admins', admins);
+                closeModal('modal-admin');
+                loadAdmins();
+            });
+        }
+
+        function viewAdmin(id) {
+            const adm = getData('rathi_admins').find(a => a.id === id);
+            const content = `
+                <div class="detail-row"><div class="detail-label">Admin Name</div><div class="detail-value">${adm.name}</div></div>
+                <div class="detail-row"><div class="detail-label">Admin ID</div><div class="detail-value" style="color: var(--accent-color);">${adm.id}</div></div>
+                <div class="detail-row"><div class="detail-label">Added By</div><div class="detail-value">${adm.addedBy}</div></div>
+                <div class="detail-row"><div class="detail-label">Date Added</div><div class="detail-value">${adm.dateAdded}</div></div>
+            `;
+            document.getElementById('admin-detail-content').innerHTML = content;
+            openModal('modal-admin-detail');
+        }
+
+        function editAdmin(id) {
+            const adm = getData('rathi_admins').find(a => a.id === id);
+            document.getElementById('admin-form').reset();
+            document.getElementById('admin-edit-mode').value = 'true';
+            
+            const idField = document.getElementById('admin-id');
+            idField.value = adm.id;
+            idField.disabled = true;
+
+            const nameField = document.getElementById('admin-name');
+            nameField.value = adm.name;
+            
+            if (currentAdmin.id === '100001') {
+                nameField.disabled = false;
+                document.getElementById('admin-modal-title').textContent = 'Edit Admin';
+            } else {
+                nameField.disabled = true;
+                document.getElementById('admin-modal-title').textContent = 'Change Password';
+            }
+
+            openModal('modal-admin');
+        }
+
+        function initiateDeleteAdmin(id) {
+            if (currentAdmin.id !== '100001') {
+                showToast("Only Super Admin can delete admins.", "error");
+                return;
+            }
+            const admins = getData('rathi_admins');
+            const adm = admins.find(a => a.id === id);
+            if (adm && adm.addedBy === 'system') {
+                showToast("System admin cannot be deleted.", "error");
+                return;
+            }
+
+            requestAuthVerification(() => {
+                let adminsList = getData('rathi_admins');
+                adminsList = adminsList.filter(a => a.id !== id);
+                setData('rathi_admins', adminsList);
+                loadAdmins();
+                showToast('Admin deleted successfully!');
+            });
+        }
+
+        // --- Security Verification Flow ---
+
+        function requestAuthVerification(actionCallback) {
+            document.getElementById('verify-id').value = currentAdmin.id;
+            document.getElementById('verify-password').value = '';
+            document.getElementById('verify-error').textContent = '';
+            pendingAuthAction = actionCallback;
+            openModal('modal-auth-verify');
+        }
+
+        function executeVerifiedAction() {
+            const pass = document.getElementById('verify-password').value;
+            const admins = getData('rathi_admins');
+            const admin = admins.find(a => a.id === currentAdmin.id && a.password === pass);
+            
+            if(admin) {
+                const action = pendingAuthAction;
+                closeModal('modal-auth-verify');
+                if(typeof action === 'function') {
+                    action();
+                }
+            } else {
+                document.getElementById('verify-error').textContent = 'Incorrect password. Action denied.';
+            }
+        }
+
+        // Boot
+        checkAuth();
+
+    </script>
+</body>
+</html>
